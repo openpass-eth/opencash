@@ -1,8 +1,20 @@
 {
   "name": "opencash",
+  "version": "1.0.0",
+  "description": "Tempochain Stablecoin CLI Wallet & AI Agent Skill",
+  "bin": {
+    "opencash": "./index.ts"
+  },
   "module": "index.ts",
   "type": "module",
-  "private": true,
+  "private": false,
+  "files": [
+    "index.ts",
+    "wallet/**/*.ts",
+    "chain/**/*.ts",
+    "config/**/*.ts",
+    "SKILL.md"
+  ],
   "devDependencies": {
     "@types/bun": "latest"
   },

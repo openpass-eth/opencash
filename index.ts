@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { Command } from "commander";
 import { WalletManager } from "./wallet/WalletManager.js";
 import { TempoProvider } from "./chain/TempoProvider.js";
@@ -49,6 +50,30 @@ program
       await TempoProvider.transfer(mnemonic, token, amount, to as Address, options.feeToken);
     } catch (error: any) {
       console.error("Error executing transfer:", error.message);
+    }
+  });
+
+program
+  .command("balances [address]")
+  .description("Get all token balances on Tempochain. Defaults to the wallet's own address if not provided.")
+  .action(async (addressParam) => {
+    try {
+      let ownerAddress = addressParam as Address;
+
+      // If no address is strictly passed, default to the created wallet address
+      if (!ownerAddress) {
+        const mnemonic = await WalletManager.getMnemonic();
+        ownerAddress = WalletManager.getEVMAddress(mnemonic) as Address;
+      }
+
+      const balances = await TempoProvider.balances(ownerAddress);
+      console.log("\nBalances:");
+      for (const [symbol, amount] of Object.entries(balances)) {
+        console.log(`- ${symbol}: ${amount}`);
+      }
+      console.log("");
+    } catch (error: any) {
+      console.error("Error querying balances:", error.message);
     }
   });
 

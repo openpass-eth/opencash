@@ -4,6 +4,8 @@ import {
   publicActions,
   walletActions,
   parseUnits,
+  formatUnits,
+  erc20Abi,
   type Address
 } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
@@ -63,6 +65,41 @@ export class TempoProvider {
       console.log(`Transaction sent and confirmed! Hash: ${receipt.transactionHash}`);
     } catch (error: any) {
       console.error(`Error during Tempo transfer: ${error.message || error}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Queries the token balances of all configured tokens for a given address
+   */
+  static async balances(
+    ownerAddress: Address
+  ): Promise<Record<string, string>> {
+    const client = createClient({
+      chain: tempoModerato,
+      transport: http(TEMPO_CONFIG.rpcUrl),
+    }).extend(publicActions);
+
+    console.log(`Querying balances for ${ownerAddress}...`);
+
+    const results: Record<string, string> = {};
+
+    try {
+      const tokens = Object.values(TEMPO_CONFIG.tokens);
+      for (const token of tokens) {
+        const balance = await client.readContract({
+          address: token.address,
+          abi: erc20Abi,
+          functionName: "balanceOf",
+          args: [ownerAddress],
+        });
+
+        results[token.symbol] = formatUnits(balance, token.decimals);
+      }
+
+      return results;
+    } catch (error: any) {
+      console.error(`Error during balances query: ${error.message || error}`);
       throw error;
     }
   }
